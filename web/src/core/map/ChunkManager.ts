@@ -229,6 +229,64 @@ export class ChunkManager {
   }
 
   /**
+   * Check if a world position is walkable (checks terrain and features)
+   */
+  isWalkable(worldX: number, worldY: number): boolean {
+    // Check map bounds
+    if (worldX < 0 || worldY < 0) {
+      return false;
+    }
+
+    const tileX = Math.floor(worldX / TILE_SIZE);
+    const tileY = Math.floor(worldY / TILE_SIZE);
+
+    const mapWidthTiles = this.mapWidthChunks * CHUNK_SIZE;
+    const mapHeightTiles = this.mapHeightChunks * CHUNK_SIZE;
+
+    if (tileX >= mapWidthTiles || tileY >= mapHeightTiles) {
+      return false;
+    }
+
+    // Get chunk coordinates
+    const chunkX = Math.floor(tileX / CHUNK_SIZE);
+    const chunkY = Math.floor(tileY / CHUNK_SIZE);
+
+    const chunk = this.getChunk(chunkX, chunkY);
+    if (!chunk) {
+      return false; // Chunk not loaded, treat as non-walkable
+    }
+
+    // Get local tile coordinates within the chunk
+    const localX = tileX % CHUNK_SIZE;
+    const localY = tileY % CHUNK_SIZE;
+
+    // Get terrain tile ID
+    const tileIndex = localY * CHUNK_SIZE + localX;
+    if (tileIndex >= chunk.tiles.length) {
+      return false;
+    }
+    const terrainId = chunk.tiles[tileIndex];
+
+    // Check if terrain is walkable
+    const terrain = this.getTerrainType(terrainId);
+    if (!terrain || !terrain.walkable) {
+      return false;
+    }
+
+    // Check if there's a blocking feature at this position
+    for (const chunkFeature of chunk.features) {
+      if (chunkFeature.tileX === localX && chunkFeature.tileY === localY) {
+        const featureType = this.getFeatureType(chunkFeature.featureId);
+        if (featureType && featureType.blocksMovement) {
+          return false; // Feature blocks movement
+        }
+      }
+    }
+
+    return true; // Position is walkable
+  }
+
+  /**
    * Get chunks needed for a world position (3x3 grid)
    */
   getNeededChunks(worldX: number, worldY: number): Array<{ chunkX: number; chunkY: number }> {

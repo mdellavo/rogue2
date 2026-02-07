@@ -124,17 +124,40 @@ impl GameLoop {
     }
 
     fn update_movement(&self, state: &mut super::state::GameState) {
+        const TILE_SIZE: u32 = 32;
+
         // Apply velocity to position for all entities with both components
         for (_entity, (pos, vel)) in state.world.query_mut::<(&mut Position, &Velocity)>() {
-            pos.x += vel.dx * TICK_DURATION_SEC;
-            pos.y += vel.dy * TICK_DURATION_SEC;
+            // Calculate new position
+            let new_x = pos.x + vel.dx * TICK_DURATION_SEC;
+            let new_y = pos.y + vel.dy * TICK_DURATION_SEC;
 
-            // Simple boundary checking (TODO: use actual map bounds)
+            // Check if new position is walkable
+            let can_move_x = state.chunk_system.is_walkable(new_x, pos.y, TILE_SIZE);
+            let can_move_y = state.chunk_system.is_walkable(pos.x, new_y, TILE_SIZE);
+            let can_move_diagonal = state.chunk_system.is_walkable(new_x, new_y, TILE_SIZE);
+
+            // Apply movement based on collision detection
+            if can_move_diagonal {
+                // No collision, move freely
+                pos.x = new_x;
+                pos.y = new_y;
+            } else if can_move_x && !can_move_y {
+                // Only X movement is valid (sliding along wall)
+                pos.x = new_x;
+            } else if can_move_y && !can_move_x {
+                // Only Y movement is valid (sliding along wall)
+                pos.y = new_y;
+            }
+            // else: both blocked, don't move
+
+            // Calculate actual map bounds based on chunk system
             const MAP_MIN: f32 = 0.0;
-            const MAP_MAX: f32 = 3200.0; // 100 tiles * 32 pixels
+            let map_max_x = (state.chunk_system.map_width_chunks * TILE_SIZE) as f32;
+            let map_max_y = (state.chunk_system.map_height_chunks * TILE_SIZE) as f32;
 
-            pos.x = pos.x.clamp(MAP_MIN, MAP_MAX);
-            pos.y = pos.y.clamp(MAP_MIN, MAP_MAX);
+            pos.x = pos.x.clamp(MAP_MIN, map_max_x);
+            pos.y = pos.y.clamp(MAP_MIN, map_max_y);
         }
     }
 

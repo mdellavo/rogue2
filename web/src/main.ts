@@ -142,7 +142,7 @@ async function loadTilesetsAndInitialize(): Promise<void> {
     // Initialize input system
     if (!inputManager && wsClient) {
       inputManager = new InputManager();
-      inputSystem = new InputSystem(inputManager, wsClient, camera, canvas);
+      inputSystem = new InputSystem(inputManager, wsClient, camera, canvas, chunkManager);
       inputSystem.enable();
       console.log('🎮 Input system initialized');
     }

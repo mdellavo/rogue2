@@ -4,6 +4,7 @@ import { Position, Velocity } from '../ecs/components';
 import { Camera } from '../rendering/Camera';
 import { createPlayerInputMessage } from '../network/messages';
 import { WebSocketClient } from '../network/WebSocketClient';
+import { ChunkManager } from '../map/ChunkManager';
 import { config } from '@/config';
 
 /**
@@ -14,6 +15,7 @@ export class InputSystem {
   private wsClient: WebSocketClient;
   private camera: Camera;
   private canvas: HTMLCanvasElement;
+  private chunkManager: ChunkManager;
 
   // Input sequence tracking
   private inputSequence: number = 0;
@@ -29,12 +31,14 @@ export class InputSystem {
     inputManager: InputManager,
     wsClient: WebSocketClient,
     camera: Camera,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    chunkManager: ChunkManager
   ) {
     this.inputManager = inputManager;
     this.wsClient = wsClient;
     this.camera = camera;
     this.canvas = canvas;
+    this.chunkManager = chunkManager;
   }
 
   /**
@@ -97,9 +101,31 @@ export class InputSystem {
     const newX = currentX + movement.x * speed;
     const newY = currentY + movement.y * speed;
 
+    // Check if new position is walkable
+    const canMoveX = this.chunkManager.isWalkable(newX, currentY);
+    const canMoveY = this.chunkManager.isWalkable(currentX, newY);
+    const canMoveDiagonal = this.chunkManager.isWalkable(newX, newY);
+
+    // Apply movement based on collision detection
+    let finalX = currentX;
+    let finalY = currentY;
+
+    if (canMoveDiagonal) {
+      // No collision, move freely
+      finalX = newX;
+      finalY = newY;
+    } else if (canMoveX && !canMoveY) {
+      // Only X movement is valid (sliding along wall)
+      finalX = newX;
+    } else if (canMoveY && !canMoveX) {
+      // Only Y movement is valid (sliding along wall)
+      finalY = newY;
+    }
+    // else: both blocked, don't move
+
     // Update position (client prediction)
-    Position.x[playerEntityId] = newX;
-    Position.y[playerEntityId] = newY;
+    Position.x[playerEntityId] = finalX;
+    Position.y[playerEntityId] = finalY;
 
     // Update velocity for rendering
     Velocity.dx[playerEntityId] = movement.x * this.movementSpeed;

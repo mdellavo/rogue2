@@ -362,6 +362,75 @@ impl ChunkSystem {
     pub fn get_chunk(&self, chunk_x: i32, chunk_y: i32) -> Option<&Chunk> {
         self.chunks.get(&(chunk_x, chunk_y))
     }
+
+    /// Check if a world position is walkable (checks terrain and features)
+    pub fn is_walkable(&self, world_x: f32, world_y: f32, tile_size: u32) -> bool {
+        // Convert world position to tile coordinates
+        let tile_x = (world_x / tile_size as f32).floor() as i32;
+        let tile_y = (world_y / tile_size as f32).floor() as i32;
+
+        // Check map bounds
+        if tile_x < 0 || tile_y < 0 {
+            return false;
+        }
+
+        let tile_x_u32 = tile_x as u32;
+        let tile_y_u32 = tile_y as u32;
+        let map_width_tiles = self.map_width_chunks * CHUNK_SIZE;
+        let map_height_tiles = self.map_height_chunks * CHUNK_SIZE;
+
+        if tile_x_u32 >= map_width_tiles || tile_y_u32 >= map_height_tiles {
+            return false;
+        }
+
+        // Get chunk coordinates
+        let chunk_x = tile_x / CHUNK_SIZE as i32;
+        let chunk_y = tile_y / CHUNK_SIZE as i32;
+
+        // Get the chunk
+        let chunk = match self.get_chunk(chunk_x, chunk_y) {
+            Some(c) => c,
+            None => return false,
+        };
+
+        // Get local tile coordinates within the chunk
+        let local_x = (tile_x_u32 % CHUNK_SIZE) as u8;
+        let local_y = (tile_y_u32 % CHUNK_SIZE) as u8;
+
+        // Get terrain tile ID
+        let tile_index = (local_y as usize * CHUNK_SIZE as usize) + local_x as usize;
+        if tile_index >= chunk.tiles.len() {
+            return false;
+        }
+        let terrain_id = chunk.tiles[tile_index];
+
+        // Check if terrain is walkable
+        let terrain_walkable = self.terrain_index
+            .iter()
+            .find(|t| t.id == terrain_id)
+            .map(|t| t.walkable)
+            .unwrap_or(false);
+
+        if !terrain_walkable {
+            return false;
+        }
+
+        // Check if there's a blocking feature at this position
+        let has_blocking_feature = chunk.features.iter().any(|f| {
+            if f.tile_x == local_x && f.tile_y == local_y {
+                // Check if this feature blocks movement
+                self.feature_index
+                    .iter()
+                    .find(|ft| ft.id == f.feature_id)
+                    .map(|ft| ft.blocks_movement)
+                    .unwrap_or(false)
+            } else {
+                false
+            }
+        });
+
+        !has_blocking_feature
+    }
 }
 
 /// Calculate chunk differences for a player
