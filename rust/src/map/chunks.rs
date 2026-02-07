@@ -364,11 +364,41 @@ impl ChunkSystem {
     }
 
     /// Check if a world position is walkable (checks terrain and features)
+    /// This checks a bounding box centered at (world_x, world_y) with the given collision_size
     pub fn is_walkable(&self, world_x: f32, world_y: f32, tile_size: u32) -> bool {
-        // Convert world position to tile coordinates
-        let tile_x = (world_x / tile_size as f32).floor() as i32;
-        let tile_y = (world_y / tile_size as f32).floor() as i32;
+        // Player collision box size (half-width from center)
+        // Using slightly less than half a tile to allow smooth movement along walls
+        const COLLISION_HALF_SIZE: f32 = 15.0;
 
+        // Check the four corners of the player's bounding box
+        let min_x = world_x - COLLISION_HALF_SIZE;
+        let max_x = world_x + COLLISION_HALF_SIZE;
+        let min_y = world_y - COLLISION_HALF_SIZE;
+        let max_y = world_y + COLLISION_HALF_SIZE;
+
+        // Convert corners to tile coordinates
+        // Subtract a small epsilon from max coordinates to handle exact boundary cases
+        // This prevents treating a position exactly on a tile boundary as overlapping both tiles
+        const EPSILON: f32 = 0.001;
+        let tile_min_x = (min_x / tile_size as f32).floor() as i32;
+        let tile_max_x = ((max_x - EPSILON) / tile_size as f32).floor() as i32;
+        let tile_min_y = (min_y / tile_size as f32).floor() as i32;
+        let tile_max_y = ((max_y - EPSILON) / tile_size as f32).floor() as i32;
+
+        // Check all tiles that the bounding box overlaps
+        for tile_y in tile_min_y..=tile_max_y {
+            for tile_x in tile_min_x..=tile_max_x {
+                if !self.is_tile_walkable(tile_x, tile_y) {
+                    return false;
+                }
+            }
+        }
+
+        true
+    }
+
+    /// Check if a specific tile coordinate is walkable
+    fn is_tile_walkable(&self, tile_x: i32, tile_y: i32) -> bool {
         // Check map bounds
         if tile_x < 0 || tile_y < 0 {
             return false;
@@ -453,6 +483,7 @@ pub fn calculate_chunk_update(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::map::types::MapData;
 
     #[test]
     fn test_world_to_chunk() {
@@ -469,5 +500,79 @@ mod tests {
         assert_eq!(chunk_to_world(0, 0, 32), (0.0, 0.0));
         assert_eq!(chunk_to_world(1, 1, 32), (1024.0, 1024.0));
         assert_eq!(chunk_to_world(2, 2, 32), (2048.0, 2048.0));
+    }
+
+    #[test]
+    fn test_walkable_boundary_east() {
+        // Create a small test map: 3x3 tiles
+        // [walkable][walkable][unwalkable]
+        // [walkable][walkable][unwalkable]
+        // [walkable][walkable][unwalkable]
+        let map = MapData {
+            id: "test".to_string(),
+            name: "Test Map".to_string(),
+            width: 3,
+            height: 3,
+            tile_data: vec![
+                0, 0, 40, // Row 0: grass, grass, mountain
+                0, 0, 40, // Row 1: grass, grass, mountain
+                0, 0, 40, // Row 2: grass, grass, mountain
+            ],
+            objects: vec![],
+            spawn_points: vec![],
+            background_music: String::new(),
+            ambient_sound: String::new(),
+        };
+
+        let chunk_system = ChunkSystem::from_map_data(&map);
+
+        // Test: Player at center of tile (1,1) - should be walkable
+        // Tile 1 ranges from x=32 to x=63
+        assert!(chunk_system.is_walkable(48.0, 48.0, 32), "Center of walkable tile should be walkable");
+
+        // Test: Player moving East near the boundary
+        // At x=63, with collision radius ~15, the player extends to x=78
+        // This overlaps into tile 2 (x=64-95) which is unwalkable
+        assert!(!chunk_system.is_walkable(63.0, 48.0, 32), "Player at x=63 should not be walkable (overlaps unwalkable tile to East)");
+
+        // Test: Player safely within walkable area (tile 1 center is at x=47.5)
+        assert!(chunk_system.is_walkable(47.0, 48.0, 32), "Player well within walkable tile should be walkable");
+    }
+
+    #[test]
+    fn test_walkable_boundary_south() {
+        // Create a small test map: 3x3 tiles
+        // [walkable][walkable][walkable]
+        // [walkable][walkable][walkable]
+        // [unwalkable][unwalkable][unwalkable]
+        let map = MapData {
+            id: "test".to_string(),
+            name: "Test Map".to_string(),
+            width: 3,
+            height: 3,
+            tile_data: vec![
+                0, 0, 0,  // Row 0: grass
+                0, 0, 0,  // Row 1: grass
+                40, 40, 40, // Row 2: mountain
+            ],
+            objects: vec![],
+            spawn_points: vec![],
+            background_music: String::new(),
+            ambient_sound: String::new(),
+        };
+
+        let chunk_system = ChunkSystem::from_map_data(&map);
+
+        // Test: Player at center of tile (1,1) - should be walkable
+        // Tile 1 ranges from y=32 to y=63
+        assert!(chunk_system.is_walkable(48.0, 48.0, 32), "Center of walkable tile should be walkable");
+
+        // Test: Player moving South near the boundary
+        // At y=63, with collision radius ~15, the player extends to y=78
+        // This overlaps into tile 2 (y=64-95) which is unwalkable
+        assert!(!chunk_system.is_walkable(48.0, 63.0, 32), "Player at y=63 should not be walkable (overlaps unwalkable tile to South)");
+
+        // Test: Player safely within walkable area (tile 1 center is at y=47.5)
+        assert!(chunk_system.is_walkable(48.0, 47.0, 32), "Player well within walkable area should be walkable");
     }
 }
