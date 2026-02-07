@@ -204,6 +204,7 @@ function handleGameStateSnapshot(snapshot: FBGameStateSnapshot.GameStateSnapshot
       <p><strong>${snapshot.mapName()}</strong></p>
       <p>Player Entity ID: ${playerEntityId}</p>
       <p id="player-position">Position: (0, 0)</p>
+      <p id="tile-type">Tile: Unknown</p>
       <p>Entities in view: ${snapshot.entitiesLength()}</p>
       <p>Chunks loaded: ${chunks.length}</p>
     </div>
@@ -324,10 +325,27 @@ function updatePlayerPositionDisplay(): void {
   const playerEid = gameWorld.getPlayerEntityId();
   if (playerEid !== null) {
     const positionElement = document.querySelector<HTMLParagraphElement>('#player-position');
+    const tileTypeElement = document.querySelector<HTMLParagraphElement>('#tile-type');
+
     if (positionElement) {
       const x = Position.x[playerEid];
       const y = Position.y[playerEid];
       positionElement.textContent = `Position: (${x.toFixed(1)}, ${y.toFixed(1)})`;
+
+      // Update tile type display
+      if (tileTypeElement) {
+        const tileId = chunkManager.getTileAtWorld(x, y);
+        if (tileId !== undefined) {
+          const terrainType = chunkManager.getTerrainType(tileId);
+          if (terrainType) {
+            tileTypeElement.textContent = `Tile: ${terrainType.terrainType}`;
+          } else {
+            tileTypeElement.textContent = `Tile: Unknown (ID: ${tileId})`;
+          }
+        } else {
+          tileTypeElement.textContent = `Tile: Not loaded`;
+        }
+      }
     }
   }
 }
