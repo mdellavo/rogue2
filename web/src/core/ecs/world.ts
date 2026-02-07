@@ -180,22 +180,28 @@ export class GameWorld {
       return;
     }
 
+    const isPlayer = clientEid === this.playerEntityId;
+
     // Update Position
     const pos = data.position();
     if (pos) {
-      const isPlayer = clientEid === this.playerEntityId;
       const oldX = Position.x[clientEid];
       const oldY = Position.y[clientEid];
 
       if (!hasComponent(this.world, Position, clientEid)) {
         addComponent(this.world, Position, clientEid);
       }
-      Position.x[clientEid] = pos.x();
-      Position.y[clientEid] = pos.y();
 
-      // Debug: Log position updates for other players
-      if (!isPlayer && (Math.abs(pos.x() - oldX) > 0.1 || Math.abs(pos.y() - oldY) > 0.1)) {
-        console.log(`📍 Updated entity ${serverId} (${data.name()}): (${oldX.toFixed(1)}, ${oldY.toFixed(1)}) → (${pos.x().toFixed(1)}, ${pos.y().toFixed(1)})`);
+      // Skip position updates for the local player to avoid conflicts with client-side prediction
+      // The player's position is controlled by InputSystem prediction
+      if (!isPlayer) {
+        Position.x[clientEid] = pos.x();
+        Position.y[clientEid] = pos.y();
+
+        // Debug: Log position updates for other players
+        if (Math.abs(pos.x() - oldX) > 0.1 || Math.abs(pos.y() - oldY) > 0.1) {
+          console.log(`📍 Updated entity ${serverId} (${data.name()}): (${oldX.toFixed(1)}, ${oldY.toFixed(1)}) → (${pos.x().toFixed(1)}, ${pos.y().toFixed(1)})`);
+        }
       }
     }
 
@@ -205,8 +211,12 @@ export class GameWorld {
       if (!hasComponent(this.world, Velocity, clientEid)) {
         addComponent(this.world, Velocity, clientEid);
       }
-      Velocity.dx[clientEid] = vel.x();
-      Velocity.dy[clientEid] = vel.y();
+      // Skip velocity updates for the local player to avoid conflicts with client-side prediction
+      // The player's velocity is controlled by InputSystem
+      if (!isPlayer) {
+        Velocity.dx[clientEid] = vel.x();
+        Velocity.dy[clientEid] = vel.y();
+      }
     }
 
     // Update Health
