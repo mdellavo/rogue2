@@ -156,25 +156,25 @@ impl ChunkSystem {
             TerrainType {
                 id: 40,
                 terrain_type: "mountain_rock_01".to_string(),
-                walkable: true,
+                walkable: false,
                 sprite_id: "mountain_rock_01".to_string(),
             },
             TerrainType {
                 id: 41,
                 terrain_type: "mountain_rock_02".to_string(),
-                walkable: true,
+                walkable: false,
                 sprite_id: "mountain_rock_02".to_string(),
             },
             TerrainType {
                 id: 50,
                 terrain_type: "snow_01".to_string(),
-                walkable: true,
+                walkable: false,
                 sprite_id: "snow_01".to_string(),
             },
             TerrainType {
                 id: 51,
                 terrain_type: "snow_02".to_string(),
-                walkable: true,
+                walkable: false,
                 sprite_id: "snow_02".to_string(),
             },
             TerrainType {

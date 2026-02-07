@@ -80,7 +80,7 @@ impl BiomeType {
     /// Check if this biome is walkable
     pub fn is_walkable(&self) -> bool {
         match self {
-            BiomeType::DeepWater | BiomeType::ShallowWater => false,
+            BiomeType::DeepWater | BiomeType::ShallowWater | BiomeType::Mountains | BiomeType::SnowPeaks => false,
             _ => true,
         }
     }
