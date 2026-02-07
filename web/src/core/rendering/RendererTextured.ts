@@ -51,9 +51,9 @@ export class RendererTextured {
     this.camera = camera;
     this.tilesetManager = tilesetManager;
 
-    // Set canvas size
-    this.canvas.width = config.viewportWidth;
-    this.canvas.height = config.viewportHeight;
+    // Set canvas size to match camera dimensions
+    this.canvas.width = camera.width;
+    this.canvas.height = camera.height;
 
     // Get WebGL context
     const gl = canvas.getContext('webgl');

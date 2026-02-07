@@ -100,6 +100,10 @@ let inputSystem: InputSystem | null = null;
 // Loading state
 let isLoadingTilesets = false;
 
+// Viewport dimensions
+let viewportWidth = window.innerWidth;
+let viewportHeight = window.innerHeight;
+
 // Update status message
 function updateStatus(message: string, type: 'info' | 'error' | 'success' = 'info'): void {
   statusDiv.textContent = message;
@@ -129,7 +133,7 @@ async function loadTilesetsAndInitialize(): Promise<void> {
 
     // Initialize renderer with tileset support
     if (!camera) {
-      camera = new Camera();
+      camera = new Camera(viewportWidth, viewportHeight);
       renderer = new RendererTextured(canvas, camera, tilesetManager);
       renderSystem = new RenderSystemTextured(renderer, tilesetManager, chunkManager);
       console.log('🎨 Textured renderer initialized');
@@ -196,13 +200,12 @@ function handleGameStateSnapshot(snapshot: FBGameStateSnapshot.GameStateSnapshot
   // Display game info
   gameInfoDiv.innerHTML = `
     <div class="info-panel">
-      <h3>${snapshot.mapName()}</h3>
+      <h3>Multiplayer Roguelike</h3>
+      <p><strong>${snapshot.mapName()}</strong></p>
       <p>Player Entity ID: ${playerEntityId}</p>
       <p id="player-position">Position: (0, 0)</p>
       <p>Entities in view: ${snapshot.entitiesLength()}</p>
       <p>Chunks loaded: ${chunks.length}</p>
-      <p>Music: ${snapshot.backgroundMusic()}</p>
-      <p>Ambient: ${snapshot.ambientSound()}</p>
     </div>
   `;
 
@@ -366,6 +369,21 @@ function startGameLoop(): void {
   lastFrameTime = performance.now();
   requestAnimationFrame(gameLoop);
 }
+
+// Handle window resize
+window.addEventListener('resize', () => {
+  viewportWidth = window.innerWidth;
+  viewportHeight = window.innerHeight;
+
+  if (camera) {
+    camera.width = viewportWidth;
+    camera.height = viewportHeight;
+  }
+
+  if (renderer) {
+    renderer.resize(viewportWidth, viewportHeight);
+  }
+});
 
 // Handle connection button click
 connectBtn.addEventListener('click', () => {
