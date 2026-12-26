@@ -22,7 +22,7 @@ Combat, AI, loot, equipment and progression modules exist in `rust/src/game/` (w
 | `schema/` | `messages.fbs` network protocol and `generate.sh` |
 | `rust/data/maps/` | Static map JSON (`overworld_01.json`) |
 | `web/public/` | Tileset atlas and manifest (`tileset_dungeon`) |
-| `scripts/` | Tileset tooling (Python) and `changelog.sh` |
+| `scripts/` | Tileset tooling (Python) |
 | `docs/` | Procedural generation notes |
 | `site/` | GitHub Pages landing page |
 | `prompts/setup.md` | Original design specification |
@@ -91,7 +91,7 @@ Tilesets load at runtime from `${VITE_ASSET_SERVER_URL}/assets/tilesets/tileset_
 
 ## Changelog
 
-[CHANGELOG.md](CHANGELOG.md) is generated from git history by `scripts/changelog.sh` and regenerated automatically by a GitHub Action on every push to `main`. Don't edit it by hand.
+[CHANGELOG.md](CHANGELOG.md) is maintained by hand: add a bullet under the date when you make a notable change.
 
 ## License
 

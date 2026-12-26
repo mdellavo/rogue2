@@ -14,7 +14,7 @@ rogue2 is a 2D top-down multiplayer roguelike. `web/` is a TypeScript + Vite + W
 - `web/src/`: `main.ts` (UI, connection, game loop), `config.ts`, `core/{ecs,input,map,network,rendering}`.
 - `web/public/`: tileset atlas PNG and manifest JSON (large; avoid rewriting).
 - `site/index.html`: GitHub Pages landing page (deployed by `.github/workflows/pages.yml`).
-- `scripts/`: Python tileset tooling (`identify_tiles.py` calls the Anthropic API and reads the key from the environment) and `changelog.sh`.
+- `scripts/`: Python tileset tooling (`identify_tiles.py` calls the Anthropic API and reads the key from the environment).
 
 ## Commands
 
@@ -48,7 +48,7 @@ There is no CI for build or tests and no linter config; run `cargo fmt --check`,
 
 ## Changelog
 
-`CHANGELOG.md` is generated from git history by `scripts/changelog.sh` and rewritten by `.github/workflows/changelog.yml` on every push to `main`. Don't edit it by hand; write clear commit subjects instead.
+`CHANGELOG.md` is maintained by hand. For notable changes, add a past-tense bullet under today's date (`## YYYY-MM-DD`, newest first), creating the heading if needed.
 
 ## Safety
 
