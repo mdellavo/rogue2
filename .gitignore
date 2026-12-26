@@ -16,3 +16,11 @@ Thumbs.db
 *.log
 .env
 .env.local
+
+# Python
+__pycache__/
+.venv/
+
+# Local env variants (keep examples)
+.env.*
+!.env.example

@@ -1,0 +1,56 @@
+# AGENTS.md
+
+Guidance for coding agents working in this repo.
+
+## Project
+
+rogue2 is a 2D top-down multiplayer roguelike. `web/` is a TypeScript + Vite + WebGL client using bitecs; `rust/` is a Tokio WebSocket game server (`game-server` crate) using hecs. They talk over binary WebSocket messages defined in `schema/messages.fbs` (FlatBuffers). The server is authoritative and runs a fixed 60 Hz loop (`rust/src/game/loop.rs`). `prompts/setup.md` is the original design spec; treat it as intent, not as a description of what is implemented.
+
+## Layout
+
+- `schema/messages.fbs`: every network message. `generate.sh` writes `web/src/generated/` and `rust/src/generated/` (both gitignored).
+- `rust/src/`: `network/` (server, client, message decode), `game/` (loop, state, delta sync, plus combat/AI/loot/etc. not yet called from the loop), `map/` (JSON loader, noise-based generator, biomes, chunks), `ecs/`, `ai/`, `config.rs` (env vars).
+- `rust/data/maps/`: static map JSON, loaded relative to the working directory, so run the server from `rust/`.
+- `web/src/`: `main.ts` (UI, connection, game loop), `config.ts`, `core/{ecs,input,map,network,rendering}`.
+- `web/public/`: tileset atlas PNG and manifest JSON (large; avoid rewriting).
+- `site/index.html`: GitHub Pages landing page (deployed by `.github/workflows/pages.yml`).
+- `scripts/`: Python tileset tooling (`identify_tiles.py` calls the Anthropic API and reads the key from the environment) and `changelog.sh`.
+
+## Commands
+
+```bash
+(cd schema && ./generate.sh)          # required before any build; needs flatc
+cd web && npm install
+cd web && npm run type-check          # tsc --noEmit
+cd web && npm run build               # tsc && vite build -> web/dist
+cd web && npm run dev                 # http://localhost:3000
+cd rust && cargo check
+cd rust && cargo test
+cd rust && USE_PROCEDURAL_MAP=true RUST_LOG=info cargo run   # port 8080
+./start-dev.sh / ./stop-dev.sh        # both servers in tmux session rogue2-dev
+```
+
+There is no CI for build or tests and no linter config; run `cargo fmt --check`, `cargo clippy` and the type-check locally.
+
+## Conventions
+
+- Add features schema-first: edit `messages.fbs`, regenerate, implement on the server (validate all client input), then the client.
+- New message type: add it to the `MessageType` union, handle it in `rust/src/network/messages.rs` and `web/src/core/network/MessageHandler.ts`.
+- TypeScript is `strict` with `noUnusedLocals`/`noUnusedParameters`; no `any`; explicit return types; use the `@/` and `@generated/` path aliases.
+- Rust: `anyhow::Result` for fallible functions, unit tests in `#[cfg(test)] mod tests` beside the code.
+- Never commit generated code, `node_modules/`, `dist/`, `target/` or `.env` files.
+
+## Verifying a change
+
+1. Regenerate FlatBuffers if the schema changed.
+2. `cargo test` and `npm run type-check` pass.
+3. Run both servers and open two browser windows to check multiplayer behaviour.
+
+## Changelog
+
+`CHANGELOG.md` is generated from git history by `scripts/changelog.sh` and rewritten by `.github/workflows/changelog.yml` on every push to `main`. Don't edit it by hand; write clear commit subjects instead.
+
+## Safety
+
+- Never commit secrets (API keys, `.env`). `identify_tiles.py` must keep reading its key from the environment.
+- Don't push to `main` directly or change repo settings; open a PR.
