@@ -8,6 +8,7 @@ Notable changes by date. Add an entry under the date when you make a notable cha
 - Added AGENTS.md with guidance for coding agents and pointed CLAUDE.md to it
 - Added a GitHub Pages landing page in `site/` with a deploy workflow
 - Added Python caches, virtualenvs and local `.env` variants to `.gitignore`
+- Licensed the project under the GNU General Public License v3.0 or later
 
 ## 2026-02-07
 

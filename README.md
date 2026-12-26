@@ -95,4 +95,4 @@ Tilesets load at runtime from `${VITE_ASSET_SERVER_URL}/assets/tilesets/tileset_
 
 ## License
 
-No license has been chosen yet.
+Licensed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
