@@ -394,8 +394,7 @@ window.addEventListener('resize', () => {
   viewportHeight = window.innerHeight;
 
   if (camera) {
-    camera.width = viewportWidth;
-    camera.height = viewportHeight;
+    camera.resize(viewportWidth, viewportHeight);
   }
 
   if (renderer) {

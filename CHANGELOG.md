@@ -4,11 +4,12 @@ Notable changes by date. Add an entry under the date when you make a notable cha
 
 ## 2026-12-26
 
-- Rewrote the README to match the current code and setup steps
-- Added AGENTS.md with guidance for coding agents and pointed CLAUDE.md to it
-- Added a GitHub Pages landing page in `site/` with a deploy workflow
-- Added Python caches, virtualenvs and local `.env` variants to `.gitignore`
+- Rewrote the README, added AGENTS.md (CLAUDE.md now points to it), a GitHub Pages landing page in `site/` and more `.gitignore` entries
 - Licensed the project under the GNU General Public License v3.0 or later
+- Fixed the web client build and upgraded Vite to 8 and TypeScript to 7, clearing all `npm audit` advisories
+- Fixed the server Docker image so it builds from a clean checkout (run from the repo root) and committed `rust/Cargo.lock`
+- Added CI for the server, web client and Docker image, plus weekly Dependabot updates
+- Removed the unused `MAX_PLAYERS` and `LOG_LEVEL` settings and leftover Vite template files
 
 ## 2026-02-07
 

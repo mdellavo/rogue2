@@ -6,8 +6,8 @@ export class Camera {
   public y: number = 0;
 
   // Viewport dimensions (pixels)
-  public readonly width: number;
-  public readonly height: number;
+  private _width: number;
+  private _height: number;
 
   // Target position for smooth camera movement
   private targetX: number = 0;
@@ -17,8 +17,24 @@ export class Camera {
   private smoothing: number = 0.1;
 
   constructor(width: number = config.viewportWidth, height: number = config.viewportHeight) {
-    this.width = width;
-    this.height = height;
+    this._width = width;
+    this._height = height;
+  }
+
+  public get width(): number {
+    return this._width;
+  }
+
+  public get height(): number {
+    return this._height;
+  }
+
+  /**
+   * Update the viewport dimensions (e.g. on window resize)
+   */
+  public resize(width: number, height: number): void {
+    this._width = width;
+    this._height = height;
   }
 
   /**

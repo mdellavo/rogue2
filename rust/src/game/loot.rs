@@ -108,7 +108,7 @@ mod tests {
         let items = spawn_loot(&mut world, MonsterType::GiantRat, 100.0, 100.0);
 
         // Should have spawned some items (probabilistic, but should at least spawn entities)
-        assert!(items.len() >= 0); // May have 0-2 items depending on rolls
+        // May have 0-2 items depending on rolls, so only check consistency below
 
         // Check that entities were spawned in world
         let entity_count = world.query::<&Item>().iter().count();

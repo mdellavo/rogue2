@@ -4,9 +4,7 @@ use std::env;
 pub struct Config {
     pub host: String,
     pub port: u16,
-    pub max_players: usize,
     pub tick_rate: u64,
-    pub log_level: String,
     pub map: MapConfig,
 }
 
@@ -26,12 +24,7 @@ impl Config {
                 .unwrap_or_else(|_| "8080".to_string())
                 .parse()
                 .expect("PORT must be a valid u16"),
-            max_players: env::var("MAX_PLAYERS")
-                .unwrap_or_else(|_| "100".to_string())
-                .parse()
-                .expect("MAX_PLAYERS must be a valid number"),
             tick_rate: 60, // 60 Hz
-            log_level: env::var("LOG_LEVEL").unwrap_or_else(|_| "info".to_string()),
             map: MapConfig::from_env(),
         }
     }

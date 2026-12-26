@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite';
-import path from 'path';
+import path from 'node:path';
 
 export default defineConfig({
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@generated': path.resolve(__dirname, './src/generated'),
+      '@': path.resolve(import.meta.dirname, './src'),
+      '@generated': path.resolve(import.meta.dirname, './src/generated'),
     },
   },
   server: {
