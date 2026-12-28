@@ -31,7 +31,7 @@ Combat, AI, loot, equipment and progression modules exist in `rust/src/game/` (w
 
 - Rust (stable) and Cargo
 - Node.js 20.19+ or 22.12+ (Vite 8)
-- FlatBuffers compiler `flatc`, ideally 25.9.23 to match the runtime libraries (`brew install flatbuffers`; on Linux x86_64, `schema/install-flatc.sh` installs the pinned release)
+- FlatBuffers compiler `flatc` 26.12.11, matching the Rust `flatbuffers` crate. On Linux x86_64, `schema/install-flatc.sh` installs the pinned release; on macOS use `brew install flatbuffers` or the release binary
 - tmux (optional, for `start-dev.sh`)
 
 ## Quick start

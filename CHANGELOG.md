@@ -2,6 +2,13 @@
 
 Notable changes by date. Add an entry under the date when you make a notable change.
 
+## 2026-12-28
+
+- Upgraded the Rust `flatbuffers` crate to 26.12.11 and the pinned `flatc` to 26.12.11 to match, regenerating the protocol code
+- Upgraded `rand` and `rand_chacha` to 0.10; seeded procedural maps still come out the same for a given seed
+- Ported the web client to bitecs 0.4
+- Upgraded `thiserror` to 2 and `url`
+
 ## 2026-12-26
 
 - Rewrote the README, added AGENTS.md (CLAUDE.md now points to it), a GitHub Pages landing page in `site/` and more `.gitignore` entries

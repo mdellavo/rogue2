@@ -1,47 +1,55 @@
-import { defineComponent, Types } from 'bitecs';
+// bitecs 0.4 components are plain structure-of-arrays objects indexed by entity ID.
+// Capacity matches the bitecs 0.3 default.
+export const MAX_ENTITIES = 100_000;
+
+const f32 = (): Float32Array => new Float32Array(MAX_ENTITIES);
+const i16 = (): Int16Array => new Int16Array(MAX_ENTITIES);
+const i8 = (): Int8Array => new Int8Array(MAX_ENTITIES);
+const ui8 = (): Uint8Array => new Uint8Array(MAX_ENTITIES);
+const ui32 = (): Uint32Array => new Uint32Array(MAX_ENTITIES);
 
 // Position component (f32)
-export const Position = defineComponent({
-  x: Types.f32,
-  y: Types.f32,
+export const Position = ({
+  x: f32(),
+  y: f32(),
 });
 
 // Velocity component (f32)
-export const Velocity = defineComponent({
-  dx: Types.f32,
-  dy: Types.f32,
+export const Velocity = ({
+  dx: f32(),
+  dy: f32(),
 });
 
 // Health component
-export const Health = defineComponent({
-  current: Types.i16,
-  max: Types.i16,
+export const Health = ({
+  current: i16(),
+  max: i16(),
 });
 
 // Stats component (D&D stats)
-export const Stats = defineComponent({
-  str: Types.i8,
-  dex: Types.i8,
-  con: Types.i8,
-  int: Types.i8,
-  wis: Types.i8,
-  cha: Types.i8,
+export const Stats = ({
+  str: i8(),
+  dex: i8(),
+  con: i8(),
+  int: i8(),
+  wis: i8(),
+  cha: i8(),
 });
 
 // Sprite component
 // Note: spriteId is a string, so we'll store it separately in a Map
 // bitecs components can only store numbers
-export const Sprite = defineComponent({
-  frame: Types.ui8,
+export const Sprite = ({
+  frame: ui8(),
 });
 
 // ServerEntity component - maps server entity ID to client entity
-export const ServerEntity = defineComponent({
-  id: Types.ui32,
+export const ServerEntity = ({
+  id: ui32(),
 });
 
 // Player tag component
-export const Player = defineComponent();
+export const Player = {};
 
 // Name storage - bitecs can't store strings in components, so we use a Map
 export const entityNames = new Map<number, string>();

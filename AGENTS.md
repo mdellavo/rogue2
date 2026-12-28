@@ -19,7 +19,7 @@ rogue2 is a 2D top-down multiplayer roguelike. `web/` is a TypeScript + Vite + W
 ## Commands
 
 ```bash
-schema/generate.sh                    # required before any build; needs flatc (25.9.23)
+schema/generate.sh                    # required before any build; needs flatc 26.12.11 (see install-flatc.sh)
 cd web && npm install
 cd web && npm run type-check          # tsc --noEmit
 cd web && npm run build               # tsc && vite build -> web/dist
@@ -32,7 +32,7 @@ cd rust && USE_PROCEDURAL_MAP=true RUST_LOG=info cargo run   # port 8080
 ./start-dev.sh / ./stop-dev.sh        # both servers in tmux session rogue2-dev
 ```
 
-CI (`.github/workflows/ci.yml`) runs the server build/test/clippy, `npm ci && npm run build`, and the Docker build on pushes to `main` and on PRs. Clippy warnings don't fail CI yet, but don't add new ones. Dependabot (`.github/dependabot.yml`) opens weekly update PRs. `rust/Cargo.lock` is committed; keep it in sync with `Cargo.toml`.
+CI (`.github/workflows/ci.yml`) runs the server build/test/clippy, `npm ci && npm run build`, and the Docker build on pushes to `main` and on PRs. Clippy warnings don't fail CI yet, but don't add new ones. Dependabot (`.github/dependabot.yml`) opens weekly update PRs. `rust/Cargo.lock` is committed; keep it in sync with `Cargo.toml`. When the `flatbuffers` crate's major version changes, bump `FLATC_VERSION`/`FLATC_SHA256` in `schema/install-flatc.sh` too and regenerate. The npm `flatbuffers` runtime has no 26.x release yet and stays on 25.9.23.
 
 ## Conventions
 

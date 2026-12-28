@@ -4,8 +4,8 @@
 # Keep FLATC_VERSION in step with the flatbuffers versions in rust/Cargo.toml and web/package.json.
 set -euo pipefail
 
-FLATC_VERSION=25.9.23
-FLATC_SHA256=de0c6ad114a5a686ecf64322528c602c7d4512446a93f290f54f00ee5abea487
+FLATC_VERSION=26.12.11
+FLATC_SHA256=97dc397fd2ea57241a2419030299b66dc880ba0016abe6070dce3754b6ac44f9
 DEST="${1:-/usr/local/bin}"
 
 tmp="$(mktemp -d)"

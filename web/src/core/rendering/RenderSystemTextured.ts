@@ -1,4 +1,4 @@
-import { defineQuery, hasComponent, IWorld } from 'bitecs';
+import { query, hasComponent, type QueryResult, type World } from 'bitecs';
 import { RendererTextured } from './RendererTextured';
 import { TilesetManager } from './TilesetManager';
 import { Position, Sprite, Health, getEntitySpriteId } from '../ecs/components';
@@ -12,7 +12,6 @@ export class RenderSystemTextured {
   private renderer: RendererTextured;
   private tilesetManager: TilesetManager;
   private chunkManager: ChunkManager;
-  private entityQuery: ReturnType<typeof defineQuery>;
 
   // Color palette for fallback rendering
   private readonly colors = {
@@ -32,20 +31,19 @@ export class RenderSystemTextured {
     this.renderer = renderer;
     this.tilesetManager = tilesetManager;
     this.chunkManager = chunkManager;
-    this.entityQuery = defineQuery([Position, Sprite]);
   }
 
   /**
    * Render all chunks and entities
    */
-  public render(world: IWorld, playerEntityId: number | null): void {
+  public render(world: World, playerEntityId: number | null): void {
     this.renderer.beginFrame();
 
     // Render terrain chunks (bottom layer)
     this.renderChunks();
 
     // Render entities (middle layer)
-    const entities = this.entityQuery(world);
+    const entities = query(world, [Position, Sprite]);
     const sortedEntities = this.sortEntitiesByY(entities);
 
     for (const eid of sortedEntities) {
@@ -163,8 +161,8 @@ export class RenderSystemTextured {
   /**
    * Sort entities by Y position for depth
    */
-  private sortEntitiesByY(entities: number[]): number[] {
-    return entities.slice().sort((a, b) => {
+  private sortEntitiesByY(entities: QueryResult): number[] {
+    return Array.from(entities).sort((a, b) => {
       const yA = Position.y[a] || 0;
       const yB = Position.y[b] || 0;
       return yA - yB;
@@ -174,7 +172,7 @@ export class RenderSystemTextured {
   /**
    * Render a single entity
    */
-  private renderEntity(_world: IWorld, eid: number, playerEntityId: number | null): void {
+  private renderEntity(_world: World, eid: number, playerEntityId: number | null): void {
     const x = Position.x[eid];
     const y = Position.y[eid];
     const spriteId = getEntitySpriteId(eid);
@@ -213,7 +211,7 @@ export class RenderSystemTextured {
     }
 
     // Draw health bar
-    if (hasComponent(_world, Health, eid)) {
+    if (hasComponent(_world, eid, Health)) {
       this.renderHealthBar(eid, x, y, size);
     }
 

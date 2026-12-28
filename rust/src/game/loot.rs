@@ -1,17 +1,17 @@
 use hecs::World;
-use rand::Rng;
+use rand::RngExt;
 use crate::ecs::components::*;
 use crate::game::monsters;
 
 /// Roll loot from a loot table and spawn item entities at the given position
 pub fn spawn_loot(world: &mut World, monster_type: MonsterType, x: f32, y: f32) -> Vec<DroppedItem> {
     let loot_table = monsters::get_loot_table(monster_type);
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     let mut dropped_items = Vec::new();
 
     // Roll for item drops
     for loot_drop in &loot_table.drops {
-        let roll = rng.gen::<f32>();
+        let roll = rng.random::<f32>();
         if roll < loot_drop.chance {
             dropped_items.push(DroppedItem {
                 item_id: loot_drop.item_id.clone(),
@@ -27,7 +27,7 @@ pub fn spawn_loot(world: &mut World, monster_type: MonsterType, x: f32, y: f32) 
         let copper_amount = if loot_table.guaranteed_copper_min == loot_table.guaranteed_copper_max {
             loot_table.guaranteed_copper_min
         } else {
-            rng.gen_range(loot_table.guaranteed_copper_min..=loot_table.guaranteed_copper_max)
+            rng.random_range(loot_table.guaranteed_copper_min..=loot_table.guaranteed_copper_max)
         };
 
         if copper_amount > 0 {
