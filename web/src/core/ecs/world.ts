@@ -1,4 +1,4 @@
-import { createWorld, addEntity, addComponent, removeEntity, hasComponent, IWorld } from 'bitecs';
+import { createWorld, addEntity, addComponent, removeEntity, hasComponent, type World } from 'bitecs';
 import type * as FBGameStateSnapshot from '@generated/game/network/game-state-snapshot';
 import type * as FBEntityData from '@generated/game/network/entity-data';
 import type * as FBGameStateDelta from '@generated/game/network/game-state-delta';
@@ -15,7 +15,7 @@ import {
 } from './components';
 
 export class GameWorld {
-  public world: IWorld;
+  public world: World;
   private serverToClient: Map<number, number>; // Maps server entity ID to client entity ID
   private clientToServer: Map<number, number>; // Maps client entity ID to server entity ID
   public playerEntityId: number | null = null;
@@ -49,7 +49,7 @@ export class GameWorld {
         // Mark player entity
         if (entityData.id() === serverPlayerId) {
           this.playerEntityId = clientEid;
-          addComponent(this.world, Player, clientEid);
+          addComponent(this.world, clientEid, Player);
           console.log(`👤 Player entity: client=${clientEid}, server=${serverPlayerId}`);
         }
       }
@@ -108,18 +108,18 @@ export class GameWorld {
     this.clientToServer.set(clientEid, serverId);
 
     // Add ServerEntity component
-    addComponent(this.world, ServerEntity, clientEid);
+    addComponent(this.world, clientEid, ServerEntity);
     ServerEntity.id[clientEid] = serverId;
 
     // Add Position
     const pos = data.position();
     if (pos) {
-      addComponent(this.world, Position, clientEid);
+      addComponent(this.world, clientEid, Position);
       Position.x[clientEid] = pos.x();
       Position.y[clientEid] = pos.y();
 
       // Always add Velocity component for entities with position (for client-side prediction)
-      addComponent(this.world, Velocity, clientEid);
+      addComponent(this.world, clientEid, Velocity);
       const vel = data.velocity();
       if (vel) {
         Velocity.dx[clientEid] = vel.x();
@@ -134,7 +134,7 @@ export class GameWorld {
     const healthCurrent = data.healthCurrent();
     const healthMax = data.healthMax();
     if (healthCurrent !== null && healthMax !== null) {
-      addComponent(this.world, Health, clientEid);
+      addComponent(this.world, clientEid, Health);
       Health.current[clientEid] = healthCurrent;
       Health.max[clientEid] = healthMax;
     }
@@ -142,7 +142,7 @@ export class GameWorld {
     // Add Stats
     const stats = data.stats();
     if (stats) {
-      addComponent(this.world, Stats, clientEid);
+      addComponent(this.world, clientEid, Stats);
       Stats.str[clientEid] = stats.str();
       Stats.dex[clientEid] = stats.dex();
       Stats.con[clientEid] = stats.con();
@@ -154,7 +154,7 @@ export class GameWorld {
     // Add Sprite
     const spriteId = data.spriteId();
     if (spriteId) {
-      addComponent(this.world, Sprite, clientEid);
+      addComponent(this.world, clientEid, Sprite);
       Sprite.frame[clientEid] = 0;
       setEntitySpriteId(clientEid, spriteId);
     }
@@ -188,8 +188,8 @@ export class GameWorld {
       const oldX = Position.x[clientEid];
       const oldY = Position.y[clientEid];
 
-      if (!hasComponent(this.world, Position, clientEid)) {
-        addComponent(this.world, Position, clientEid);
+      if (!hasComponent(this.world, clientEid, Position)) {
+        addComponent(this.world, clientEid, Position);
       }
 
       // Skip position updates for the local player to avoid conflicts with client-side prediction
@@ -208,8 +208,8 @@ export class GameWorld {
     // Update Velocity
     const vel = data.velocity();
     if (vel) {
-      if (!hasComponent(this.world, Velocity, clientEid)) {
-        addComponent(this.world, Velocity, clientEid);
+      if (!hasComponent(this.world, clientEid, Velocity)) {
+        addComponent(this.world, clientEid, Velocity);
       }
       // Skip velocity updates for the local player to avoid conflicts with client-side prediction
       // The player's velocity is controlled by InputSystem
@@ -223,8 +223,8 @@ export class GameWorld {
     const healthCurrent = data.healthCurrent();
     const healthMax = data.healthMax();
     if (healthCurrent !== null && healthMax !== null) {
-      if (!hasComponent(this.world, Health, clientEid)) {
-        addComponent(this.world, Health, clientEid);
+      if (!hasComponent(this.world, clientEid, Health)) {
+        addComponent(this.world, clientEid, Health);
       }
       Health.current[clientEid] = healthCurrent;
       Health.max[clientEid] = healthMax;
@@ -233,8 +233,8 @@ export class GameWorld {
     // Stats typically don't change, but update if present
     const stats = data.stats();
     if (stats) {
-      if (!hasComponent(this.world, Stats, clientEid)) {
-        addComponent(this.world, Stats, clientEid);
+      if (!hasComponent(this.world, clientEid, Stats)) {
+        addComponent(this.world, clientEid, Stats);
       }
       Stats.str[clientEid] = stats.str();
       Stats.dex[clientEid] = stats.dex();

@@ -1,6 +1,6 @@
 use hecs::{World, Entity};
 use crate::ecs::components::*;
-use rand::Rng;
+use rand::RngExt;
 
 const FLEE_HP_THRESHOLD: f32 = 0.25; // Flee when below 25% HP
 
@@ -88,9 +88,9 @@ pub fn patrol_behavior(world: &mut World, entity: Entity, delta_time: f32) {
     };
 
     // Calculate random patrol point near spawn
-    let mut rng = rand::thread_rng();
-    let angle = rng.gen_range(0.0..std::f32::consts::TAU);
-    let distance = rng.gen_range(5.0..10.0) * 32.0; // 5-10 tiles
+    let mut rng = rand::rng();
+    let angle = rng.random_range(0.0..std::f32::consts::TAU);
+    let distance = rng.random_range(5.0..10.0) * 32.0; // 5-10 tiles
 
     let patrol_x = spawn_x + angle.cos() * distance;
     let patrol_y = spawn_y + angle.sin() * distance;

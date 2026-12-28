@@ -1,4 +1,4 @@
-import { defineQuery, hasComponent, IWorld } from 'bitecs';
+import { query, hasComponent, type QueryResult, type World } from 'bitecs';
 import { Renderer } from './Renderer';
 import { Position, Sprite, Health, getEntitySpriteId } from '../ecs/components';
 import { config } from '@/config';
@@ -8,7 +8,6 @@ import { config } from '@/config';
  */
 export class RenderSystem {
   private renderer: Renderer;
-  private entityQuery: ReturnType<typeof defineQuery>;
 
   // Color palette for different entity types (placeholder until we have sprites)
   private readonly colors = {
@@ -23,17 +22,16 @@ export class RenderSystem {
     this.renderer = renderer;
 
     // Query for all entities with Position and Sprite components
-    this.entityQuery = defineQuery([Position, Sprite]);
   }
 
   /**
    * Render all entities in the world
    */
-  public render(world: IWorld, playerEntityId: number | null): void {
+  public render(world: World, playerEntityId: number | null): void {
     this.renderer.beginFrame();
 
     // Get all entities to render
-    const entities = this.entityQuery(world);
+    const entities = query(world, [Position, Sprite]);
 
     // Debug: Log entity count
     if (config.debug && entities.length > 0) {
@@ -69,8 +67,8 @@ export class RenderSystem {
   /**
    * Sort entities by Y position for proper depth rendering
    */
-  private sortEntitiesByY(entities: number[]): number[] {
-    return entities.slice().sort((a, b) => {
+  private sortEntitiesByY(entities: QueryResult): number[] {
+    return Array.from(entities).sort((a, b) => {
       const yA = Position.y[a] || 0;
       const yB = Position.y[b] || 0;
       return yA - yB;
@@ -80,7 +78,7 @@ export class RenderSystem {
   /**
    * Render a single entity
    */
-  private renderEntity(_world: IWorld, eid: number, playerEntityId: number | null): void {
+  private renderEntity(_world: World, eid: number, playerEntityId: number | null): void {
     const x = Position.x[eid];
     const y = Position.y[eid];
 
@@ -108,7 +106,7 @@ export class RenderSystem {
     this.renderer.drawRect(x, y, size, size, color.r, color.g, color.b, 1.0);
 
     // Draw health bar for entities with health
-    if (hasComponent(_world, Health, eid)) {
+    if (hasComponent(_world, eid, Health)) {
       this.renderHealthBar(eid, x, y, size);
     }
 

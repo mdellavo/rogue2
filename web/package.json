@@ -18,7 +18,7 @@
     "vite": "^8.4.6"
   },
   "dependencies": {
-    "bitecs": "^0.3.40",
+    "bitecs": "^0.4.0",
     "flatbuffers": "^25.9.23"
   }
 }

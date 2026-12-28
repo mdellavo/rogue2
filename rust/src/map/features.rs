@@ -1,6 +1,6 @@
 // Feature placement for procedural maps (trees, rocks, etc.)
 
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use crate::map::biome::BiomeType;
 
@@ -29,7 +29,7 @@ impl FeatureGenerator {
 
         // Combine noise and RNG for natural clustering
         let threshold = 1.0 - density;
-        if detail_noise > threshold && self.rng.gen::<f32>() > 0.5 {
+        if detail_noise > threshold && self.rng.random::<f32>() > 0.5 {
             return self.select_feature_for_biome(biome);
         }
 
@@ -40,7 +40,7 @@ impl FeatureGenerator {
         match biome {
             BiomeType::Forest => {
                 // 70% trees, 20% bushes, 10% rocks
-                let roll = self.rng.gen::<f32>();
+                let roll = self.rng.random::<f32>();
                 if roll < 0.7 {
                     Some("tree_oak")
                 } else if roll < 0.9 {
@@ -50,7 +50,7 @@ impl FeatureGenerator {
                 }
             }
             BiomeType::Grassland => {
-                let roll = self.rng.gen::<f32>();
+                let roll = self.rng.random::<f32>();
                 if roll < 0.6 {
                     Some("tree_oak")
                 } else if roll < 0.9 {
@@ -60,7 +60,7 @@ impl FeatureGenerator {
                 }
             }
             BiomeType::Desert => {
-                let roll = self.rng.gen::<f32>();
+                let roll = self.rng.random::<f32>();
                 if roll < 0.5 {
                     Some("cactus")
                 } else if roll < 0.8 {
@@ -70,7 +70,7 @@ impl FeatureGenerator {
                 }
             }
             BiomeType::Hills => {
-                let roll = self.rng.gen::<f32>();
+                let roll = self.rng.random::<f32>();
                 if roll < 0.7 {
                     Some("rock_large")
                 } else {
