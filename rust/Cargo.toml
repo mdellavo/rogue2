@@ -20,7 +20,7 @@ hecs = "0.10"
 log = "0.4"
 env_logger = "0.11"
 anyhow = "1.0"
-thiserror = "1.0"
+thiserror = "2.0"
 futures = "0.3"
 
 # Random number generation
