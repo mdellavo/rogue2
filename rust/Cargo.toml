@@ -31,7 +31,7 @@ rand_chacha = "0.3"
 noise = "0.9"
 
 # Force compatible versions for Rust 1.81
-url = "=2.5.0"
+url = "=2.5.9"
 
 [profile.release]
 opt-level = 3
