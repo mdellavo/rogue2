@@ -73,7 +73,8 @@ export class WebSocketClient {
     }
 
     try {
-      this.ws.send(data);
+      // FlatBuffers builders are backed by a plain ArrayBuffer, never a SharedArrayBuffer
+      this.ws.send(data as Uint8Array<ArrayBuffer>);
     } catch (error) {
       console.error('Error sending message:', error);
       this.events.onError(error as Error);

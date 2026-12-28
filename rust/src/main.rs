@@ -17,7 +17,6 @@ async fn main() -> anyhow::Result<()> {
     let config = Config::from_env();
     info!("🚀 Starting game server...");
     info!("   Bind address: {}", config.bind_address());
-    info!("   Max players: {}", config.max_players);
     info!("   Tick rate: {} Hz", config.tick_rate);
 
     // Load or generate map based on configuration

@@ -19,18 +19,20 @@ rogue2 is a 2D top-down multiplayer roguelike. `web/` is a TypeScript + Vite + W
 ## Commands
 
 ```bash
-(cd schema && ./generate.sh)          # required before any build; needs flatc
+schema/generate.sh                    # required before any build; needs flatc (25.9.23)
 cd web && npm install
 cd web && npm run type-check          # tsc --noEmit
 cd web && npm run build               # tsc && vite build -> web/dist
 cd web && npm run dev                 # http://localhost:3000
 cd rust && cargo check
 cd rust && cargo test
+cd rust && cargo clippy --all-targets
+docker build -f rust/Dockerfile -t game-server .   # from repo root
 cd rust && USE_PROCEDURAL_MAP=true RUST_LOG=info cargo run   # port 8080
 ./start-dev.sh / ./stop-dev.sh        # both servers in tmux session rogue2-dev
 ```
 
-There is no CI for build or tests and no linter config; run `cargo fmt --check`, `cargo clippy` and the type-check locally.
+CI (`.github/workflows/ci.yml`) runs the server build/test/clippy, `npm ci && npm run build`, and the Docker build on pushes to `main` and on PRs. Clippy warnings don't fail CI yet, but don't add new ones. Dependabot (`.github/dependabot.yml`) opens weekly update PRs. `rust/Cargo.lock` is committed; keep it in sync with `Cargo.toml`.
 
 ## Conventions
 
@@ -43,7 +45,7 @@ There is no CI for build or tests and no linter config; run `cargo fmt --check`,
 ## Verifying a change
 
 1. Regenerate FlatBuffers if the schema changed.
-2. `cargo test` and `npm run type-check` pass.
+2. `cargo test`, `cargo clippy --all-targets` and `npm run build` pass.
 3. Run both servers and open two browser windows to check multiplayer behaviour.
 
 ## Changelog

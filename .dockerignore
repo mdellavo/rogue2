@@ -1,0 +1,6 @@
+# Only schema/ and rust/ are needed to build rust/Dockerfile
+*
+!schema/
+!rust/
+rust/target/
+rust/src/generated/
